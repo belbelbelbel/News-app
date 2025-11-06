@@ -19,7 +19,6 @@ export default function SavedScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  // Load saved articles
   const loadSavedArticles = async (isRefresh = false) => {
     try {
       if (!isRefresh) setLoading(true);
@@ -33,7 +32,6 @@ export default function SavedScreen() {
     }
   };
 
-  // Remove saved article
   const handleRemoveArticle = async (articleId: string) => {
     try {
       await removeArticle(articleId);
@@ -43,32 +41,28 @@ export default function SavedScreen() {
     }
   };
 
-  // Handle refresh
   const onRefresh = () => {
     setRefreshing(true);
     loadSavedArticles(true);
   };
 
-  // Format time
   const getTimeAgo = (dateString: string) => {
     if (!dateString) return "Recently";
     return moment(dateString).fromNow();
   };
 
-  // Get main category
   const getMainCategory = (categories: string[]) => {
     if (!categories || categories.length === 0) return "News";
     return categories[0].charAt(0).toUpperCase() + categories[0].slice(1);
   };
 
-  // Load articles when screen comes into focus
   useFocusEffect(
     useCallback(() => {
       loadSavedArticles();
     }, [])
   );
 
-  // Render saved article card
+ 
   const renderSavedCard = ({ item }: { item: SavedArticle }) => {
     return (
       <TouchableOpacity 
@@ -77,7 +71,6 @@ export default function SavedScreen() {
         onPress={() => console.log("Open saved article:", item.link)}
       >
         <View className="flex-row">
-          {/* Image */}
           <View className="relative">
             <Image
               source={{ uri: item.image_url }}
@@ -85,10 +78,7 @@ export default function SavedScreen() {
               resizeMode="cover"
             />
           </View>
-
-          {/* Content */}
-          <View className="flex-1 p-4">
-            {/* Category & Time */}
+          <View className="flex-1 p-4"> 
             <View className="flex-row items-center mb-2">
               <View className="bg-red-100 px-2 py-1 rounded-md">
                 <Text className="text-red-600 text-xs font-medium uppercase">
@@ -103,7 +93,7 @@ export default function SavedScreen() {
               </Text>
             </View>
 
-            {/* Title */}
+ 
             <Text 
               className="text-gray-900 text-sm font-bold leading-tight mb-1"
               numberOfLines={2}
@@ -111,13 +101,13 @@ export default function SavedScreen() {
               {item.title}
             </Text>
 
-            {/* Source */}
+ 
             <View className="flex-row items-center justify-between mt-2">
               <Text className="text-gray-500 text-xs font-medium flex-1">
                 {item.source_name || "Saved Article"}
               </Text>
               
-              {/* Remove button */}
+ 
               <TouchableOpacity
                 onPress={() => handleRemoveArticle(item.article_id)}
                 className="ml-2 p-1"
@@ -132,13 +122,13 @@ export default function SavedScreen() {
     );
   };
 
-  // Loading state
+ 
   if (loading) {
     return (
       <SafeAreaView className="flex-1 bg-gray-50">
         <StatusBar barStyle="dark-content" />
         
-        {/* Header */}
+ 
         <View className="px-4 py-4 bg-white shadow-sm">
           <View className="flex-row items-center">
             <View className="w-1 h-8 bg-red-600 mr-3 rounded-full" />
@@ -157,7 +147,7 @@ export default function SavedScreen() {
     <SafeAreaView className="flex-1 bg-gray-50">
       <StatusBar barStyle="dark-content" />
       
-      {/* Header */}
+  
       <View className="px-4 py-4 bg-white shadow-sm">
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center">
@@ -170,7 +160,7 @@ export default function SavedScreen() {
         </View>
       </View>
 
-      {/* Articles List */}
+ 
       <FlatList
         data={savedArticles}
         renderItem={renderSavedCard}

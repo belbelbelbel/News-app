@@ -54,7 +54,6 @@ export default function CategoryPage() {
                                 horizontal />
                         </View>
                     )}
-                // horizontal
                 />
             </View>
 

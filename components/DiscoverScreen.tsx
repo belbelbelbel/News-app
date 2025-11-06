@@ -1,70 +1,29 @@
+import { Category, Country, countryList, newsCategoryList } from "@/constants/contents";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
-    FlatList,
-    ScrollView,
-    StatusBar,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  FlatList,
+  ScrollView,
+  StatusBar,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-interface Category {
-  id: number;
-  title: string;
-  slug: string;
-}
 
-interface Country {
-  id: number;
-  title: string;
-  code: string;
-}
 
 export default function DiscoverScreen() {
   const router = useRouter();
-  
-  // State
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategories, setSelectedCategories] = useState<string[]>(["All"]);
   const [selectedCountries, setSelectedCountries] = useState<string[]>(["All"]);
+  const categories: Category[] = newsCategoryList;
 
-  // Categories data
-  const categories: Category[] = [
-    { id: 1, title: "All", slug: "" },
-    { id: 2, title: "Politics", slug: "politics" },
-    { id: 3, title: "Science", slug: "science" },
-    { id: 4, title: "Entertainment", slug: "entertainment" },
-    { id: 5, title: "Sports", slug: "sports" },
-    { id: 6, title: "Technology", slug: "technology" },
-    { id: 7, title: "Business", slug: "business" },
-    { id: 8, title: "Health", slug: "health" },
-    { id: 9, title: "World", slug: "world" },
-    { id: 10, title: "Environment", slug: "environment" },
-    { id: 11, title: "Food", slug: "food" },
-    { id: 12, title: "Tourism", slug: "tourism" },
-  ];
+  const countries: Country[] = countryList;
 
-  // Countries data
-  const countries: Country[] = [
-    { id: 1, title: "All", code: "" },
-    { id: 2, title: "India", code: "in" },
-    { id: 3, title: "Australia", code: "au" },
-    { id: 4, title: "United States", code: "us" },
-    { id: 5, title: "France", code: "fr" },
-    { id: 6, title: "UK", code: "gb" },
-    { id: 7, title: "Germany", code: "de" },
-    { id: 8, title: "Japan", code: "jp" },
-    { id: 9, title: "Israel", code: "il" },
-    { id: 10, title: "Canada", code: "ca" },
-    { id: 11, title: "South Africa", code: "za" },
-    { id: 12, title: "Brazil", code: "br" },
-  ];
-
-  // Handle category selection
   const toggleCategory = (category: string) => {
     if (category === "All") {
       setSelectedCategories(["All"]);
@@ -73,7 +32,6 @@ export default function DiscoverScreen() {
 
     let newSelection = [...selectedCategories];
     
-    // Remove "All" if it's selected and we're selecting something specific
     if (newSelection.includes("All")) {
       newSelection = newSelection.filter(c => c !== "All");
     }
@@ -84,7 +42,6 @@ export default function DiscoverScreen() {
       newSelection.push(category);
     }
 
-    // If nothing is selected, default to "All"
     if (newSelection.length === 0) {
       newSelection = ["All"];
     }
@@ -92,7 +49,6 @@ export default function DiscoverScreen() {
     setSelectedCategories(newSelection);
   };
 
-  // Handle country selection
   const toggleCountry = (country: string) => {
     if (country === "All") {
       setSelectedCountries(["All"]);
@@ -100,8 +56,7 @@ export default function DiscoverScreen() {
     }
 
     let newSelection = [...selectedCountries];
-    
-    // Remove "All" if it's selected and we're selecting something specific
+
     if (newSelection.includes("All")) {
       newSelection = newSelection.filter(c => c !== "All");
     }
@@ -112,7 +67,6 @@ export default function DiscoverScreen() {
       newSelection.push(country);
     }
 
-    // If nothing is selected, default to "All"
     if (newSelection.length === 0) {
       newSelection = ["All"];
     }
@@ -120,9 +74,7 @@ export default function DiscoverScreen() {
     setSelectedCountries(newSelection);
   };
 
-  // Handle search
   const handleSearch = () => {
-    // Prepare search parameters
     const searchParams = {
       query: searchQuery.trim(),
       categories: selectedCategories.filter(c => c !== "All"),
@@ -131,7 +83,7 @@ export default function DiscoverScreen() {
 
     console.log("Search params:", searchParams);
     
-    // Navigate to results page
+  
     router.push({
       pathname: "/results",
       params: {
@@ -142,7 +94,7 @@ export default function DiscoverScreen() {
     });
   };
 
-  // Render category chip
+
   const renderCategoryChip = ({ item }: { item: Category }) => {
     const isSelected = selectedCategories.includes(item.title);
     
@@ -165,7 +117,6 @@ export default function DiscoverScreen() {
     );
   };
 
-  // Render country chip
   const renderCountryChip = ({ item }: { item: Country }) => {
     const isSelected = selectedCountries.includes(item.title);
     
@@ -193,7 +144,6 @@ export default function DiscoverScreen() {
       <StatusBar barStyle="dark-content" />
       
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        {/* Header */}
         <View className="px-6 py-4 bg-white shadow-sm">
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center">
@@ -206,7 +156,8 @@ export default function DiscoverScreen() {
           </View>
         </View>
 
-        {/* Search Bar */}
+ 
+
         <View className="px-6 py-6 bg-white">
           <Text className="text-lg font-semibold text-gray-900 mb-4">
             Search for specific topics
@@ -223,7 +174,7 @@ export default function DiscoverScreen() {
           </View>
         </View>
 
-        {/* Categories Section */}
+ 
         <View className="px-6 py-4 bg-white border-t border-gray-100">
           <Text className="text-lg font-semibold text-gray-900 mb-4">
             Categories
@@ -241,7 +192,7 @@ export default function DiscoverScreen() {
           />
         </View>
 
-        {/* Countries Section */}
+ 
         <View className="px-6 py-4 bg-white border-t border-gray-100">
           <Text className="text-lg font-semibold text-gray-900 mb-4">
             Countries
@@ -259,7 +210,7 @@ export default function DiscoverScreen() {
           />
         </View>
 
-        {/* Selected Filters Summary */}
+ 
         {(selectedCategories.length > 0 || selectedCountries.length > 0) && (
           <View className="px-6 py-4 bg-blue-50 border-t border-blue-100">
             <Text className="text-sm font-medium text-blue-900 mb-2">
@@ -274,7 +225,7 @@ export default function DiscoverScreen() {
           </View>
         )}
 
-        {/* Search Button */}
+ 
         <View className="px-6 py-8 bg-white">
           <TouchableOpacity
             onPress={handleSearch}
@@ -290,7 +241,7 @@ export default function DiscoverScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Bottom spacing for safe area */}
+ 
         <View className="h-20" />
       </ScrollView>
     </SafeAreaView>

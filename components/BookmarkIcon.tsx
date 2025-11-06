@@ -19,7 +19,6 @@ export default function BookmarkIcon({
   const [isSaved, setIsSaved] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  // Check if article is saved on mount
   useEffect(() => {
     const checkSavedStatus = async () => {
       try {
@@ -44,7 +43,6 @@ export default function BookmarkIcon({
       const newSavedState = await toggleArticleSave(article);
       setIsSaved(newSavedState);
       
-      // Show brief feedback
       if (newSavedState) {
         console.log("Article saved successfully");
       } else {

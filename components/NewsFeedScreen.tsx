@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import CategoryTabs from "./CategoryTabs";
+import { newsCategoryList, Category } from "@/constants/contents";
 import NewsCard from "./NewsCard";
 import PopularCard from "./PopularCard";
 
@@ -39,7 +40,7 @@ export default function NewsFeedScreen() {
   const { width } = useWindowDimensions();
   const scrollX = useRef(new Animated.Value(0)).current;
 
-  // State management
+ 
   const [allNews, setAllNews] = useState<NewsItem[]>([]);
   const [popularNews, setPopularNews] = useState<NewsItem[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -49,31 +50,21 @@ export default function NewsFeedScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Initialize categories from constants
+ 
   const initializeCategories = () => {
-    const defaultCategories: Category[] = [
-      { id: 1, title: "All", slug: "", selected: true },
-      { id: 2, title: "Politics", slug: "politics", selected: false },
-      { id: 3, title: "Science", slug: "science", selected: false },
-      { id: 4, title: "Entertainment", slug: "entertainment", selected: false },
-      { id: 5, title: "Technology", slug: "technology", selected: false },
-      { id: 6, title: "Sports", slug: "sports", selected: false },
-      { id: 7, title: "Health", slug: "health", selected: false },
-      { id: 8, title: "Business", slug: "business", selected: false },
-      { id: 9, title: "World", slug: "world", selected: false },
-    ];
-    setCategories(defaultCategories);
+    const defaults = newsCategoryList.map((c) => ({ ...c }));
+    if (defaults.length > 0) defaults[0].selected = true;
+    setCategories(defaults as Category[]);
   };
 
-  // Fetch news data from API
+ 
   const fetchNews = async (isRefresh = false) => {
     try {
       if (!isRefresh) setLoading(true);
 
-      // Add longer delay to show mock data properly
+ 
       await new Promise(resolve => setTimeout(resolve, 2000));
-
-      // Try API first, fallback to mock data
+ 
       try {
         const API_KEY = process.env.EXPO_PUBLIC_API_KEY;
         console.log(API_KEY)
@@ -108,7 +99,7 @@ export default function NewsFeedScreen() {
         console.log("API failed, using mock data:", apiError);
       }
 
-      // Fallback to mock data with proper format
+ 
       const now = new Date();
       const mockNews: NewsItem[] = [
         {
@@ -189,7 +180,7 @@ export default function NewsFeedScreen() {
     }
   };
 
-  // Filter news by category
+ 
   const filterNewsByCategory = (category: string, newsData?: NewsItem[]) => {
     const dataToFilter = newsData || allNews;
 
@@ -208,19 +199,19 @@ export default function NewsFeedScreen() {
     }
   };
 
-  // Handle category selection
+ 
   const handleCategoryPress = (category: string) => {
     setActiveCategory(category);
     filterNewsByCategory(category);
   };
 
-  // Handle bookmark toggle
+ 
   const handleBookmarkToggle = (articleId: string, saved: boolean) => {
     console.log(`Article ${articleId} ${saved ? 'bookmarked' : 'unbookmarked'}`);
-    // BookmarkIcon now handles the storage internally
+ 
   };
 
-  // Navigate to category page
+ 
   const navigateToCategoryPage = (category: string) => {
     router.push({
       pathname: "/category",
@@ -228,13 +219,13 @@ export default function NewsFeedScreen() {
     });
   };
 
-  // Handle refresh
+ 
   const onRefresh = () => {
     setRefreshing(true);
     fetchNews(true);
   };
 
-  // Search functionality
+ 
   const handleSearch = () => {
     if (searchQuery.trim()) {
       const searchResults = allNews.filter((item) =>
@@ -247,14 +238,14 @@ export default function NewsFeedScreen() {
     }
   };
 
-  // Initialize on mount
+ 
   useEffect(() => {
     console.log("NewsFeedScreen: Initializing...");
     initializeCategories();
     fetchNews();
   }, []);
 
-  // Debug log states
+ 
   useEffect(() => {
     console.log("States:", {
       loading,
@@ -264,19 +255,18 @@ export default function NewsFeedScreen() {
       activeCategory
     });
   }, [loading, allNews, popularNews, filteredNews, activeCategory]);
-
-  // Render Popular Now carousel
+ 
   const renderPopularCarousel = () => (
     <View className="mb-6">
-      {/* Header */}
+      
       <View className="flex-row items-center justify-between mb-4 px-4">
         <Text className="text-xl font-bold text-gray-900">Popular Now</Text>
-        <TouchableOpacity onPress={() => navigateToCategoryPage("Popular")}>
-          {/* <Text className="font-semibold text-gray-500">See All</Text> */}
+        <TouchableOpacity onPress={() => navigateToCategoryPage("Popular")}> 
+          
         </TouchableOpacity>
       </View>
 
-      {/* Carousel */}
+ 
       <Animated.FlatList
         data={popularNews}
         renderItem={({ item }) => (
@@ -302,7 +292,7 @@ export default function NewsFeedScreen() {
         scrollEventThrottle={16}
       />
 
-      {/* Pagination Dots */}
+ 
       <View className="flex-row justify-center mt-4">
         {popularNews.map((_, index) => {
           const inputRange = [
@@ -341,27 +331,26 @@ export default function NewsFeedScreen() {
     </View>
   );
 
-  // Render category news section
+ 
   const renderCategoryNews = () => (
     <View className="flex-1">
-      {/* Section Header */}
+ 
       <View className="flex-row items-center justify-between mb-4 px-4">
         <Text className="text-xl font-bold text-gray-900">Category News</Text>
         <TouchableOpacity onPress={() => navigateToCategoryPage(activeCategory)}>
-          {/* <Text className="font-semibold text-gray-500">See All</Text> */}
+          
         </TouchableOpacity>
       </View>
 
-      {/* Category Tabs */}
+ 
       <CategoryTabs
         categories={categories}
         activeCategory={activeCategory}
         onCategoryPress={handleCategoryPress}
       />
 
-      {/* News List */}
       <FlatList
-        data={filteredNews.slice(0, 10)} // Show first 10 items
+        data={filteredNews.slice(0, 10)}  
         renderItem={({ item }) => (
           <NewsCard
             item={item}
@@ -396,7 +385,7 @@ export default function NewsFeedScreen() {
       </SafeAreaView>
     );
   }
-// Data for FlatList combining all sections
+ 
 const flatListData = [
   { type: 'header' },
   { type: 'search' },
@@ -412,7 +401,7 @@ const renderFlatListItem = ({ item }: { item: any }) => {
         <View className="flex-row items-center justify-between px-4 py-4 bg-white">
           <View className="flex-row items-center">
             <View className="w-1 h-8 bg-red-600 mr-3" />
-            <Text className="text-2xl font-bold text-gray-900">NewsFeed</Text>
+            <Text className="text-2xl font-bold text-gray-900">NewsBeat</Text>
           </View>
           <TouchableOpacity className="p-2">
             <Ionicons name="notifications-outline" size={24} color="#333" />
@@ -449,7 +438,7 @@ const renderFlatListItem = ({ item }: { item: any }) => {
           <View className="flex-row items-center justify-between mb-4 px-4">
             <Text className="text-xl font-bold text-gray-900">Category News</Text>
             <TouchableOpacity onPress={() => navigateToCategoryPage(activeCategory)}>
-              {/* <Text className="font-semibold text-gray-500">See All</Text> */}
+              
             </TouchableOpacity>
           </View>
           <CategoryTabs

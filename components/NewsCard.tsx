@@ -21,18 +21,18 @@ interface NewsCardProps {
 
 export default function NewsCard({ item, onPress, onBookmarkToggle }: NewsCardProps) {
   const getTimeAgo = (dateString: string, pubDate?: string) => {
-    // Use pubDate if available (new API format), otherwise use publishedAt
+ 
     const dateToUse = pubDate || dateString;
     if (!dateToUse) return "Just now";
     
     try {
-      // Handle new API format: "2025-09-30 05:10:00" in UTC
+ 
       if (pubDate && pubDate.includes(' ')) {
         const utcTime = moment.utc(pubDate, "YYYY-MM-DD HH:mm:ss");
         return utcTime.local().fromNow();
       }
       
-      // Handle old format
+ 
       const parsedDate = moment(new Date(dateToUse));
       return parsedDate.isValid() ? parsedDate.fromNow() : "Just now";
     } catch (error) {
@@ -55,7 +55,7 @@ export default function NewsCard({ item, onPress, onBookmarkToggle }: NewsCardPr
       className="bg-white rounded-2xl shadow-sm mx-4 mb-4 overflow-hidden"
     >
       <View className="flex-row p-4">
-        {/* Image */}
+   
         <View className="mr-4">
           <Image
             source={{ uri: item.image_url }}
@@ -65,9 +65,9 @@ export default function NewsCard({ item, onPress, onBookmarkToggle }: NewsCardPr
           />
         </View>
         
-        {/* Content */}
+ 
         <View className="flex-1">
-          {/* Category and Time */}
+ 
           <View className="flex-row items-center mb-2">
             <View className="bg-red-100 px-2 py-1 rounded-md">
               <Text className="text-red-600 text-xs font-medium uppercase">
@@ -82,7 +82,7 @@ export default function NewsCard({ item, onPress, onBookmarkToggle }: NewsCardPr
             </View>
           </View>
           
-          {/* Title */}
+ 
           <Text
             className="text-gray-900 text-sm font-bold leading-tight mb-2"
             numberOfLines={3}
@@ -90,7 +90,7 @@ export default function NewsCard({ item, onPress, onBookmarkToggle }: NewsCardPr
             {item.title}
           </Text>
           
-          {/* Description - if available */}
+ 
           {item.description && (
             <Text
               className="text-gray-600 text-xs leading-tight"
@@ -101,7 +101,7 @@ export default function NewsCard({ item, onPress, onBookmarkToggle }: NewsCardPr
           )}
         </View>
         
-        {/* Bookmark Icon */}
+ 
         <View className="ml-2">
           <BookmarkIcon
             article={{

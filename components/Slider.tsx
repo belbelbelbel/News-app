@@ -16,7 +16,7 @@ export default function SliderComponent({ item }: any) {
       style={{ width: width * 0.5, marginHorizontal: 10, height: 250 }}
       className="rounded-2xl overflow-hidden relative bg-white"
     >
-      {/* News Image */}
+ 
       <Image
         source={{ uri: item.image_url }}
         style={{ width: "100%", height: 120 }}
@@ -40,7 +40,7 @@ export default function SliderComponent({ item }: any) {
           </Text>
         </View>
 
-        {/* Title */}
+ 
         <Text
           className="text-lg font-bold text-white leading-tight"
           numberOfLines={3}

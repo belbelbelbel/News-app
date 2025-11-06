@@ -18,7 +18,6 @@ export default function Index() {
         resizeMode="cover"
         className="flex-1 justify-end items-center px-6 pb-28"
       >
-        {/* Dark overlay */}
         <View className="absolute inset-0 bg-[rgba(0,0,0,0.6)]"/>
 
         <MotiText

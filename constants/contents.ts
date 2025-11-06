@@ -1,4 +1,19 @@
-export const countryList = [
+export interface Country {
+  id: number;
+  code: string;
+  title: string;
+  selected?: boolean;
+}
+
+export interface Category {
+  id: number;
+  title: string;
+  slug: string;
+  selected?: boolean;
+}
+
+export const countryList: Country[] = [
+  { id: 0, code: "", title: "All", selected: false },
   { id: 1, code: "us", title: "United States", selected: false },
   { id: 2, code: "gb", title: "United Kingdom", selected: false },
   { id: 3, code: "in", title: "India", selected: false },
@@ -11,7 +26,7 @@ export const countryList = [
   { id: 10, code: "ng", title: "Nigeria", selected: false }
 ];
 
-export const newsCategoryList = [
+export const newsCategoryList: Category[] = [
   { id: 1, title: "All", slug: "", selected: false },
   { id: 2, title: "Politics", slug: "politics", selected: false },
   { id: 3, title: "Science", slug: "science", selected: false },

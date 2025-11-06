@@ -28,7 +28,6 @@ export default function CategoryPage({ categoryName, newsData = [], onBookmarkTo
   const category = categoryName || params.category as string || "All";
 
   useEffect(() => {
-    // Filter news by category
     if (category === "All") {
       setFilteredNews(newsData);
     } else {
@@ -45,7 +44,6 @@ export default function CategoryPage({ categoryName, newsData = [], onBookmarkTo
   }, [category, newsData]);
 
   const handleNewsPress = (item: NewsItem) => {
-    // Navigate to article details or open web browser
     console.log("Article pressed:", item.title);
   };
 
@@ -114,7 +112,7 @@ export default function CategoryPage({ categoryName, newsData = [], onBookmarkTo
         ListEmptyComponent={renderEmptyState}
         refreshing={false}
         onRefresh={() => {
-          // Add refresh functionality if needed
+          
           console.log("Refreshing category news...");
         }}
       />

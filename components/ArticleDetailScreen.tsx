@@ -35,7 +35,6 @@ export default function ArticleDetailScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
   
-  // Parse article data
   const article: ArticleData = params.article 
     ? JSON.parse(params.article as string) 
     : null;
@@ -43,7 +42,6 @@ export default function ArticleDetailScreen() {
   const [isSaved, setIsSaved] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  // Check if article is saved
   useEffect(() => {
     const checkSavedStatus = async () => {
       if (article?.article_id) {
@@ -55,31 +53,25 @@ export default function ArticleDetailScreen() {
     checkSavedStatus();
   }, [article]);
 
-  // Format publication time properly
   const getFormattedTime = () => {
     if (!article?.pubDate) return "Recently";
     
     try {
-      // Handle the new API format: "2025-09-30 05:10:00" in UTC
       const utcTime = moment.utc(article.pubDate, "YYYY-MM-DD HH:mm:ss");
       const localTime = utcTime.local();
       
-      // Check if it's today
       if (localTime.isSame(moment(), 'day')) {
-        return localTime.fromNow(); // "2 hours ago"
+        return localTime.fromNow();
       }
       
-      // Check if it's yesterday
       if (localTime.isSame(moment().subtract(1, 'day'), 'day')) {
         return `Yesterday at ${localTime.format('h:mm A')}`;
       }
       
-      // Check if it's within the last week
       if (localTime.isAfter(moment().subtract(7, 'days'))) {
         return `${localTime.format('dddd')} at ${localTime.format('h:mm A')}`;
       }
-      
-      // Older articles
+    
       return localTime.format('MMM D, YYYY [at] h:mm A');
     } catch (error) {
       console.error('Error formatting date:', error);
@@ -87,7 +79,7 @@ export default function ArticleDetailScreen() {
     }
   };
 
-  // Handle bookmark toggle
+
   const handleBookmarkToggle = async () => {
     if (!article) return;
     
@@ -107,7 +99,6 @@ export default function ArticleDetailScreen() {
       const newSavedState = await toggleArticleSave(savedArticle);
       setIsSaved(newSavedState);
       
-      // Show feedback
       Alert.alert(
         newSavedState ? "Article Saved!" : "Article Removed",
         newSavedState 
@@ -121,7 +112,6 @@ export default function ArticleDetailScreen() {
     }
   };
 
-  // Open external link
   const handleOpenLink = async () => {
     if (!article?.link) return;
     
@@ -138,7 +128,6 @@ export default function ArticleDetailScreen() {
     }
   };
 
-  // Get main category
   const getMainCategory = () => {
     if (article?.category && article.category.length > 0) {
       return article.category[0].charAt(0).toUpperCase() + article.category[0].slice(1);
@@ -146,7 +135,6 @@ export default function ArticleDetailScreen() {
     return "News";
   };
 
-  // Get main country
   const getMainCountry = () => {
     if (article?.country && article.country.length > 0) {
       return article.country[0].toUpperCase();
@@ -178,7 +166,6 @@ export default function ArticleDetailScreen() {
     <SafeAreaView className="flex-1 bg-white">
       <StatusBar barStyle="dark-content" />
       
-      {/* Header */}
       <View className="flex-row items-center justify-between px-4 py-3 bg-white border-b border-gray-100">
         <TouchableOpacity 
           onPress={() => router.back()}
@@ -211,7 +198,6 @@ export default function ArticleDetailScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 100 }}
       >
-        {/* Hero Image */}
         {article.image_url && (
           <View className="relative">
             <Image
@@ -222,10 +208,7 @@ export default function ArticleDetailScreen() {
             <View className="absolute inset-0 bg-black/20" />
           </View>
         )}
-
-        {/* Content */}
         <View className="p-6">
-          {/* Meta Information */}
           <View className="flex-row items-center flex-wrap mb-4">
             <View className="bg-red-100 px-3 py-1 rounded-full">
               <Text className="text-red-600 text-sm font-medium">
@@ -248,12 +231,10 @@ export default function ArticleDetailScreen() {
             </Text>
           </View>
 
-          {/* Title */}
           <Text className="text-2xl font-bold text-gray-900 leading-tight mb-4">
             {article.title}
           </Text>
 
-          {/* Source & Author */}
           <View className="flex-row items-center mb-6 pb-4 border-b border-gray-100">
             {article.source_icon && (
               <Image
@@ -274,7 +255,6 @@ export default function ArticleDetailScreen() {
             </View>
           </View>
 
-          {/* Description */}
           {article.description ? (
             <View className="mb-6">
               <Text className="text-gray-700 text-base leading-relaxed">
@@ -289,7 +269,6 @@ export default function ArticleDetailScreen() {
             </View>
           )}
 
-          {/* Content Notice */}
           {article.content === "ONLY AVAILABLE IN PAID PLANS" && (
             <View className="mb-6 p-4 bg-blue-50 rounded-xl border border-blue-200">
               <View className="flex-row items-center mb-2">
@@ -305,7 +284,6 @@ export default function ArticleDetailScreen() {
             </View>
           )}
 
-          {/* Action Buttons */}
           <View className="space-y-3">
             <TouchableOpacity
               onPress={handleOpenLink}
@@ -342,7 +320,6 @@ export default function ArticleDetailScreen() {
             </TouchableOpacity>
           </View>
 
-          {/* Additional Categories */}
           {article.category && article.category.length > 1 && (
             <View className="mt-6 pt-4 border-t border-gray-100">
               <Text className="text-gray-900 font-semibold mb-3">

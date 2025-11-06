@@ -12,21 +12,7 @@ export default function BreakingNewsPage({ data }: any) {
   const cardWidth = width
   const currentIndex = useRef(0)
 
-  // useEffect(() => {
-  //   if (!data || data.length <= 1) return
-
-  //   const interval = setInterval(() => {
-  //     currentIndex.current = (currentIndex.current + 1) % data.length
-
-  //     flatListRef.current?.scrollToOffset({
-  //       offset: currentIndex.current * cardWidth,
-  //       animated: true,
-  //     })
-  //   }, 3000)
-
-  //   return () => clearInterval(interval)
-  // }, [data, cardWidth])
-
+  
   if (!data || data.length === 0) {
     return (
       <View className="py-10">
@@ -37,15 +23,14 @@ export default function BreakingNewsPage({ data }: any) {
 
   return (
     <View className="pt-6">
-      {/* Header */}
+
       <View className="flex flex-row items-center justify-between mb-4 px-4">
         <Text className="text-xl font-bold text-textPrimary">Popular Now</Text>
         <TouchableOpacity>
-          {/* <Text className="font-bold text-gray-500">See All</Text> */}
+          
         </TouchableOpacity>
       </View>
 
-      {/* Carousel */}
       <Animated.FlatList
         ref={flatListRef}
         data={data}
@@ -62,13 +47,10 @@ export default function BreakingNewsPage({ data }: any) {
         }}
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], { useNativeDriver: false })}
         scrollEventThrottle={16}
-        // onMomentumScrollEnd={(event) => {
-        //   const newIndex = Math.round(event.nativeEvent.contentOffset.x / cardWidth)
-        //   currentIndex.current = newIndex
-        // }}
+        
       />
 
-      {/* Pagination Dots */}
+      
       <View className="flex flex-row justify-center mt-4">
         {data.map((_: any, i: number) => {
           const inputRange = [(i - 1) * cardWidth, i * cardWidth, (i + 1) * cardWidth]

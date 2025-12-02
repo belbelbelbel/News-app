@@ -1,3 +1,4 @@
+import { useLanguage } from "@/contexts/LanguageContext";
 import { useRouter } from "expo-router";
 import { MotiText, MotiView } from "moti";
 import {
@@ -10,6 +11,7 @@ import {
 
 export default function Index() {
   const router = useRouter();
+  const { t } = useLanguage();
 
   return (
     <View className="flex-1">
@@ -26,14 +28,14 @@ export default function Index() {
           transition={{ type: "timing", duration: 800 }}
           className="text-white text-3xl font-extrabold text-center mb-3"
         >
-          Stay Informed, Stay Ahead
+          {t("stayInformed")}
         </MotiText>
         <MotiText className="text-white font-semibold text-md text-center mb-6"
         from={{opacity: 0, translateY: 50}}
         animate={{opacity: 1, translateY: 0}}
         transition={{type: 'timing',duration: 800}}
         >
-          Stay updated with our generous news app, remember to subscribe for unlimited information  
+          {t("stayUpdated")}
         </MotiText>
 
         <MotiView
@@ -48,7 +50,7 @@ export default function Index() {
             onPress={() => router.replace('/(tabs)')}
           >
             <Text className="text-white font-bold text-lg uppercase tracking-wide">
-              Get Started
+              {t("getStarted")}
             </Text>
           </TouchableOpacity>
         </MotiView>

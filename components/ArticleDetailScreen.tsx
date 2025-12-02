@@ -1,17 +1,18 @@
+import { useLanguage } from "@/contexts/LanguageContext";
 import { isArticleSaved, SavedArticle, toggleArticleSave } from "@/utils/storage";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import moment from "moment";
 import { useEffect, useState } from "react";
 import {
-    Alert,
-    Image,
-    Linking,
-    ScrollView,
-    StatusBar,
-    Text,
-    TouchableOpacity,
-    View,
+  Alert,
+  Image,
+  Linking,
+  ScrollView,
+  StatusBar,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -34,6 +35,7 @@ interface ArticleData {
 export default function ArticleDetailScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
+  const { t } = useLanguage();
   
   const article: ArticleData = params.article 
     ? JSON.parse(params.article as string) 
@@ -54,7 +56,7 @@ export default function ArticleDetailScreen() {
   }, [article]);
 
   const getFormattedTime = () => {
-    if (!article?.pubDate) return "Recently";
+    if (!article?.pubDate) return t("recently");
     
     try {
       const utcTime = moment.utc(article.pubDate, "YYYY-MM-DD HH:mm:ss");
@@ -65,7 +67,7 @@ export default function ArticleDetailScreen() {
       }
       
       if (localTime.isSame(moment().subtract(1, 'day'), 'day')) {
-        return `Yesterday at ${localTime.format('h:mm A')}`;
+        return `${t("yesterday")} at ${localTime.format('h:mm A')}`;
       }
       
       if (localTime.isAfter(moment().subtract(7, 'days'))) {
@@ -75,7 +77,7 @@ export default function ArticleDetailScreen() {
       return localTime.format('MMM D, YYYY [at] h:mm A');
     } catch (error) {
       console.error('Error formatting date:', error);
-      return "Recently";
+      return t("recently");
     }
   };
 
@@ -100,15 +102,15 @@ export default function ArticleDetailScreen() {
       setIsSaved(newSavedState);
       
       Alert.alert(
-        newSavedState ? "Article Saved!" : "Article Removed",
+        newSavedState ? t("articleSaved") : t("articleRemoved"),
         newSavedState 
-          ? "This article has been saved to your bookmarks." 
-          : "This article has been removed from your bookmarks.",
-        [{ text: "OK" }]
+          ? t("articleSavedMessage")
+          : t("articleRemovedMessage"),
+        [{ text: t("ok") }]
       );
     } catch (error) {
       console.error("Error toggling bookmark:", error);
-      Alert.alert("Error", "Failed to save article. Please try again.");
+      Alert.alert(t("error"), t("failedToSave"));
     }
   };
 
@@ -120,11 +122,11 @@ export default function ArticleDetailScreen() {
       if (supported) {
         await Linking.openURL(article.link);
       } else {
-        Alert.alert("Error", "Cannot open this link.");
+        Alert.alert(t("error"), t("cannotOpenLink"));
       }
     } catch (error) {
       console.error("Error opening link:", error);
-      Alert.alert("Error", "Failed to open link.");
+      Alert.alert(t("error"), t("failedToOpenLink"));
     }
   };
 
@@ -132,7 +134,7 @@ export default function ArticleDetailScreen() {
     if (article?.category && article.category.length > 0) {
       return article.category[0].charAt(0).toUpperCase() + article.category[0].slice(1);
     }
-    return "News";
+    return t("news");
   };
 
   const getMainCountry = () => {
@@ -149,13 +151,13 @@ export default function ArticleDetailScreen() {
         <View className="flex-1 justify-center items-center">
           <Ionicons name="alert-circle-outline" size={64} color="#EF4444" />
           <Text className="text-red-600 text-lg font-semibold mt-4">
-            Article not found
+            {t("articleNotFound")}
           </Text>
           <TouchableOpacity
             onPress={() => router.back()}
             className="bg-red-600 px-6 py-3 rounded-xl mt-4"
           >
-            <Text className="text-white font-semibold">Go Back</Text>
+            <Text className="text-white font-semibold">{t("goBack")}</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -176,7 +178,7 @@ export default function ArticleDetailScreen() {
         
         <View className="flex-1 mx-4">
           <Text className="text-lg font-bold text-gray-900 text-center">
-            Article
+            {t("article")}
           </Text>
         </View>
         
@@ -264,7 +266,7 @@ export default function ArticleDetailScreen() {
           ) : (
             <View className="mb-6 p-4 bg-gray-50 rounded-xl">
               <Text className="text-gray-600 text-base leading-relaxed text-center">
-                Preview not available for this article.
+                {t("previewNotAvailable")}
               </Text>
             </View>
           )}
@@ -274,12 +276,11 @@ export default function ArticleDetailScreen() {
               <View className="flex-row items-center mb-2">
                 <Ionicons name="information-circle" size={20} color="#2563EB" />
                 <Text className="text-blue-900 font-semibold ml-2">
-                  Full Content Available
+                  {t("fullContentAvailable")}
                 </Text>
               </View>
               <Text className="text-blue-800 text-sm leading-relaxed">
-                The complete article content is available on the original source. 
-                Tap "Read Full Article" below to view the complete story.
+                {t("fullContentMessage")}
               </Text>
             </View>
           )}
@@ -292,7 +293,7 @@ export default function ArticleDetailScreen() {
               <View className="flex-row items-center justify-center">
                 <Ionicons name="open-outline" size={20} color="white" />
                 <Text className="text-white text-lg font-bold ml-2">
-                  Read Full Article
+                  {t("readFullArticle")}
                 </Text>
               </View>
             </TouchableOpacity>
@@ -314,7 +315,7 @@ export default function ArticleDetailScreen() {
                 <Text className={`text-lg font-semibold ml-2 ${
                   isSaved ? 'text-red-600' : 'text-gray-700'
                 }`}>
-                  {isSaved ? "Remove from Saved" : "Save for Later"}
+                  {isSaved ? t("removeFromSaved") : t("saveForLater")}
                 </Text>
               </View>
             </TouchableOpacity>
@@ -323,7 +324,7 @@ export default function ArticleDetailScreen() {
           {article.category && article.category.length > 1 && (
             <View className="mt-6 pt-4 border-t border-gray-100">
               <Text className="text-gray-900 font-semibold mb-3">
-                Related Categories
+                {t("relatedCategories")}
               </Text>
               <View className="flex-row flex-wrap">
                 {article.category.slice(1).map((category, index) => (

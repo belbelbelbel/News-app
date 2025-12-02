@@ -1,4 +1,6 @@
+import { useLanguage } from "@/contexts/LanguageContext";
 import { isArticleSaved, SavedArticle, toggleArticleSave } from "@/utils/storage";
+import { hasAccount } from "@/utils/userStorage";
 import { Ionicons } from "@expo/vector-icons";
 import axios from "axios";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -6,6 +8,7 @@ import moment from "moment";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
   Image,
   StatusBar,
@@ -37,6 +40,7 @@ interface NewsResult {
 export default function ResultsScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
+  const { t } = useLanguage();
   
   const query = params.query as string || "";
   const categories = params.categories ? JSON.parse(params.categories as string) : [];
@@ -187,7 +191,38 @@ export default function ResultsScreen() {
       <TouchableOpacity 
         className="bg-white rounded-2xl mx-4 mb-4 shadow-lg shadow-gray-200 overflow-hidden"
         activeOpacity={0.9}
-        onPress={() => console.log("Open article:", item.link)}
+        onPress={async () => {
+          try {
+            const loggedIn = await hasAccount();
+            if (!loggedIn) {
+              Alert.alert(
+                t("signInRequired"),
+                t("signInRequiredMessage"),
+                [
+                  { text: t("notNow"), style: "cancel" },
+                  {
+                    text: t("createAccount"),
+                    onPress: () => {
+                      try {
+                        router.push("/settings/create-account" as any);
+                      } catch {
+                        router.push("/settings/account" as any);
+                      }
+                    }
+                  }
+                ]
+              );
+              return;
+            }
+
+            router.push({
+              pathname: "/article",
+              params: { article: JSON.stringify(item) },
+            } as any);
+          } catch (error) {
+            console.error("Error checking account before opening search result article:", error);
+          }
+        }}
       >
         <View className="relative">
           <Image
@@ -276,13 +311,13 @@ export default function ResultsScreen() {
             <Ionicons name="arrow-back" size={24} color="#333" />
           </TouchableOpacity>
           <Text className="text-xl font-bold text-gray-900 ml-2">
-            Search Results
+            {t("searchResults")}
           </Text>
         </View>
         
         <View className="flex-1 justify-center items-center">
           <ActivityIndicator size="large" color="#DC2626" />
-          <Text className="text-gray-500 mt-4">Searching for news...</Text>
+          <Text className="text-gray-500 mt-4">{t("searchingForNews")}</Text>
         </View>
       </SafeAreaView>
     );
@@ -304,7 +339,7 @@ export default function ResultsScreen() {
             onPress={fetchNews}
             className="bg-red-600 px-6 py-3 rounded-xl mt-4"
           >
-            <Text className="text-white font-semibold">Try Again</Text>
+            <Text className="text-white font-semibold">{t("tryAgain")}</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -321,10 +356,10 @@ export default function ResultsScreen() {
             <View className="flex-1 justify-center items-center px-8 py-20">
               <Ionicons name="newspaper-outline" size={64} color="#D1D5DB" />
               <Text className="text-gray-500 text-lg font-semibold mt-4 text-center">
-                No articles found
+                {t("noArticlesFound")}
               </Text>
               <Text className="text-gray-400 text-sm text-center mt-2">
-                Try adjusting your search criteria
+                {t("tryAdjustingSearch")}
               </Text>
             </View>
           )}

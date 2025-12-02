@@ -1,7 +1,10 @@
+import { useTheme } from "@/contexts/ThemeContext";
+import { isArticleSaved, SavedArticle, toggleArticleSave } from "@/utils/storage";
+import { hasAccount } from "@/utils/userStorage";
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, TouchableOpacity } from "react-native";
-import { isArticleSaved, toggleArticleSave, SavedArticle } from "@/utils/storage";
 
 interface BookmarkIconProps {
   article: SavedArticle;
@@ -16,6 +19,8 @@ export default function BookmarkIcon({
   color = 'white',
   onToggle
 }: BookmarkIconProps) {
+  const { colors } = useTheme();
+  const router = useRouter();
   const [isSaved, setIsSaved] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -40,6 +45,28 @@ export default function BookmarkIcon({
     if (loading) return;
     
     try {
+      const loggedIn = await hasAccount();
+      if (!loggedIn) {
+        Alert.alert(
+          "Sign in required",
+          "You need an account to save articles.",
+          [
+            { text: "Not now", style: "cancel" },
+            {
+              text: "Create account",
+              onPress: () => {
+                try {
+                  router.push("/settings/create-account" as any);
+                } catch {
+                  router.push("/settings/account" as any);
+                }
+              }
+            }
+          ]
+        );
+        return;
+      }
+
       const newSavedState = await toggleArticleSave(article);
       setIsSaved(newSavedState);
       
@@ -59,16 +86,11 @@ export default function BookmarkIcon({
   };
 
   return (
-    <TouchableOpacity
-      onPress={handleToggle}
-      className="p-1"
-      activeOpacity={0.7}
-      disabled={loading}
-    >
+    <TouchableOpacity onPress={handleToggle} style={{ padding: 4 }} activeOpacity={0.7} disabled={loading}>
       <Ionicons
         name={isSaved ? 'bookmark' : 'bookmark-outline'}
         size={size}
-        color={isSaved && color !== 'white' ? '#DC2626' : color}
+        color={isSaved && color !== 'white' ? colors.primary : color}
       />
     </TouchableOpacity>
   );
